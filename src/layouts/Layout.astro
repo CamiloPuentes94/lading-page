@@ -93,6 +93,16 @@ const graphs = [organization, breadcrumb, ...schema].filter(Boolean);
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      GitHub Pages cannot set response headers, so the security policy that Caddy
+      used to send travels here, before any script. frame-ancestors is left out:
+      browsers ignore it in a meta tag.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

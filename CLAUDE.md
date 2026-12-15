@@ -15,8 +15,10 @@
 | Tipografías | @fontsource/geist-sans (400/500/600) + @fontsource/jetbrains-mono (400/500). **Importar siempre `latin-<peso>.css`, nunca `<peso>.css`** |
 | Gestor | **yarn** (`yarn.lock`, formato v1) es la fuente de verdad: CI y el `Dockerfile` corren `yarn install --frozen-lockfile`. `yarn` no está en la máquina del dev. Para **correr** scripts alcanza con `bun run <script>` — lee `package.json`, usa el `node_modules` existente y no escribe ningún lockfile — o con `node_modules/.bin/astro`. Para **instalar**, `npx --yes yarn@1.22.22 install --frozen-lockfile`. Nunca un instalador que re-resuelva el árbol (`npm install`, y por el mismo motivo `bun install` o `pnpm install` sin importar el lock) — ver Deuda Técnica |
 | Verificación | `yarn typecheck` (`astro check`), `yarn build` y `yarn test`. CI los corre en ese orden en cada PR a `main`/`development`: `.github/workflows/docker-ci-cd.yml`, job `verify`. `yarn test` es `node --test` sobre `test/*.test.mjs`, sin dependencias, y afirma sobre `dist/` — necesita el build hecho |
-| Build | Docker multistage: `node:22-alpine` compila → `caddy:2-alpine` sirve `dist/` en :80 |
-| Proxy | Caddy al borde (`deploy/Caddyfile.edge`) — TLS, dominios, HSTS. Reemplazó a Traefik |
+| Hosting | **GitHub Pages**: `.github/workflows/pages.yml` repite typecheck, build y test y publica `dist/` en cada push a `main`. El DNS sigue en Cloudflare, pero los registros de la web van en **Solo DNS** (nube gris) hacia GitHub Pages: el proxy de Cloudflare le asignó a la zona `104.21.16.1` y `104.21.32.1`, que Claro y Movistar en Colombia no alcanzan (ver `odd/tasks/github-pages.md`). No volver a activar el proxy sin probar desde esas redes |
+| Cabeceras | Pages no permite cabeceras propias: la CSP y la `Referrer-Policy` van como `<meta>` en `src/layouts/Layout.astro`, antes de cualquier script, y `test/security-meta.test.mjs` las sostiene. `frame-ancestors` y `X-Frame-Options` no existen en este hosting |
+| Build (legado) | Docker multistage: `node:22-alpine` compila → `caddy:2-alpine` sirve `dist/` en :80. Lo usa el despliegue anterior a hl-core-01 (`docker-ci-cd.yml`), que queda sin tráfico cuando el DNS apunta a Pages |
+| Proxy (legado) | Caddy al borde (`deploy/Caddyfile.edge`) — TLS, dominios, HSTS. Reemplazó a Traefik |
 
 **Variables de entorno requeridas**: ninguna. El sitio es estático y no habla con ningún servicio externo.
 
